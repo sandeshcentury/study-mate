@@ -10,6 +10,7 @@ import { storageKeys } from "@/lib/constants";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { PomodoroSettings } from "@/types/studentos";
 import { useToast } from "@/components/ui/toast";
+import { clamp } from "@/lib/utils";
 
 type TimerMode = "focus" | "break";
 
@@ -20,19 +21,23 @@ export function PomodoroTimer() {
   const [mode, setMode] = useState<TimerMode>("focus");
   const [isRunning, setIsRunning] = useState(false);
   const [sessions, setSessions] = useState(0);
-  const totalSeconds = (mode === "focus" ? settings.focusMinutes : settings.breakMinutes) * 60;
-  const [remainingSeconds, setRemainingSeconds] = useState(defaultSettings.focusMinutes * 60);
+  const focusMinutes = getTimerMinutes(settings.focusMinutes, defaultSettings.focusMinutes);
+  const breakMinutes = getTimerMinutes(settings.breakMinutes, defaultSettings.breakMinutes);
+  const totalSeconds = (mode === "focus" ? focusMinutes : breakMinutes) * 60;
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const displayedSeconds = remainingSeconds ?? totalSeconds;
   const { toast } = useToast();
 
   useEffect(() => {
     if (!isRunning) return;
     const interval = window.setInterval(() => {
       setRemainingSeconds((seconds) => {
-        if (seconds > 1) return seconds - 1;
+        const currentSeconds = seconds ?? totalSeconds;
+        if (currentSeconds > 1) return currentSeconds - 1;
 
         const message = mode === "focus" ? "Focus session complete. Take a break." : "Break complete. Ready for focus.";
         const nextMode: TimerMode = mode === "focus" ? "break" : "focus";
-        const nextSeconds = (nextMode === "focus" ? settings.focusMinutes : settings.breakMinutes) * 60;
+        const nextSeconds = (nextMode === "focus" ? focusMinutes : breakMinutes) * 60;
 
         if (mode === "focus") setSessions((current) => current + 1);
         setMode(nextMode);
@@ -46,18 +51,19 @@ export function PomodoroTimer() {
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [isRunning, mode, settings.breakMinutes, settings.focusMinutes, toast]);
+  }, [breakMinutes, focusMinutes, isRunning, mode, toast, totalSeconds]);
 
   const timeLabel = useMemo(() => {
-    const minutes = Math.floor(remainingSeconds / 60).toString().padStart(2, "0");
-    const seconds = (remainingSeconds % 60).toString().padStart(2, "0");
+    const minutes = Math.floor(displayedSeconds / 60).toString().padStart(2, "0");
+    const seconds = (displayedSeconds % 60).toString().padStart(2, "0");
     return `${minutes}:${seconds}`;
-  }, [remainingSeconds]);
+  }, [displayedSeconds]);
 
   function startTimer() {
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission();
     }
+    setRemainingSeconds((seconds) => seconds ?? totalSeconds);
     setIsRunning(true);
   }
 
@@ -74,13 +80,13 @@ export function PomodoroTimer() {
             <p className="mt-3 text-6xl font-semibold tracking-tight">{timeLabel}</p>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{sessions} sessions completed</p>
           </div>
-          <Progress value={100 - (remainingSeconds / totalSeconds) * 100} />
+          <Progress value={100 - (displayedSeconds / totalSeconds) * 100} />
           <div className="flex flex-wrap justify-center gap-2">
             <Button type="button" onClick={isRunning ? () => setIsRunning(false) : startTimer}>
               {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {isRunning ? "Pause" : "Start"}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setRemainingSeconds(totalSeconds)}>
+            <Button type="button" variant="secondary" onClick={() => setRemainingSeconds(null)}>
               <RotateCcw className="h-4 w-4" /> Reset
             </Button>
           </div>
@@ -101,9 +107,9 @@ export function PomodoroTimer() {
               min={1}
               value={settings.focusMinutes}
               onChange={(event) => {
-                const focusMinutes = Number(event.target.value);
+                const focusMinutes = getTimerMinutes(event.target.value, defaultSettings.focusMinutes);
                 setSettings({ ...settings, focusMinutes });
-                if (mode === "focus" && !isRunning) setRemainingSeconds(focusMinutes * 60);
+                if (mode === "focus" && !isRunning) setRemainingSeconds(null);
               }}
             />
             <p className="text-xs text-slate-500 dark:text-slate-400">Duration of focus study session (e.g. 25)</p>
@@ -116,9 +122,9 @@ export function PomodoroTimer() {
               min={1}
               value={settings.breakMinutes}
               onChange={(event) => {
-                const breakMinutes = Number(event.target.value);
+                const breakMinutes = getTimerMinutes(event.target.value, defaultSettings.breakMinutes);
                 setSettings({ ...settings, breakMinutes });
-                if (mode === "break" && !isRunning) setRemainingSeconds(breakMinutes * 60);
+                if (mode === "break" && !isRunning) setRemainingSeconds(null);
               }}
             />
             <p className="text-xs text-slate-500 dark:text-slate-400">Duration of short recovery break (e.g. 5)</p>
@@ -127,4 +133,8 @@ export function PomodoroTimer() {
       </Card>
     </div>
   );
+}
+
+function getTimerMinutes(value: number | string, fallback: number) {
+  return clamp(Number(value) || fallback, 1, 240);
 }

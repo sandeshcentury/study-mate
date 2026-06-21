@@ -12,23 +12,16 @@ import type { GpaSubject, StudyPlan } from "@/types/studentos";
 import { calculateGpa, getCompletionPercentage } from "@/utils/calculators";
 import { formatDate } from "@/lib/utils";
 
-import { useEffect, useState } from "react";
-
 export function DashboardClient() {
-  const [subjects] = useLocalStorage<GpaSubject[]>(storageKeys.gpaSubjects, []);
-  const [plans] = useLocalStorage<StudyPlan[]>(storageKeys.studyPlans, []);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [subjects, , subjectsLoaded] = useLocalStorage<GpaSubject[]>(storageKeys.gpaSubjects, []);
+  const [plans, , plansLoaded] = useLocalStorage<StudyPlan[]>(storageKeys.studyPlans, []);
 
   const gpa = calculateGpa(subjects);
   const activePlan = plans[0];
   const completion = activePlan ? getCompletionPercentage(activePlan) : 0;
   const nextTasks = activePlan?.days.filter((day) => !day.completed && day.type !== "exam").slice(0, 4) ?? [];
 
-  if (!mounted) {
+  if (!subjectsLoaded || !plansLoaded) {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-44 rounded-lg bg-slate-200 dark:bg-slate-800" />

@@ -6,12 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, Input, Label } from "@/components/ui/form";
 import { useState } from "react";
 import { calculateGoalGrade } from "@/utils/calculators";
+import { clamp } from "@/lib/utils";
 
 export function GoalGradeCalculator() {
   const [currentGrade, setCurrentGrade] = useState(86);
   const [finalWeight, setFinalWeight] = useState(30);
   const [desiredGrade, setDesiredGrade] = useState(90);
   const required = calculateGoalGrade({ currentGrade, finalWeight, desiredGrade });
+
+  function toNumber(value: string, fallback = 0) {
+    return Number(value) || fallback;
+  }
 
   return (
     <Card className="max-w-3xl">
@@ -23,17 +28,17 @@ export function GoalGradeCalculator() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Field>
             <Label htmlFor="current-grade">Current grade %</Label>
-            <Input id="current-grade" type="number" value={currentGrade} onChange={(event) => setCurrentGrade(Number(event.target.value))} />
+            <Input id="current-grade" type="number" value={currentGrade} onChange={(event) => setCurrentGrade(toNumber(event.target.value))} />
             <p className="text-xs text-slate-500 dark:text-slate-400">Your average score in the class so far (e.g. 85)</p>
           </Field>
           <Field>
             <Label htmlFor="final-weight">Final exam weight %</Label>
-            <Input id="final-weight" type="number" min={1} max={100} value={finalWeight} onChange={(event) => setFinalWeight(Number(event.target.value))} />
+            <Input id="final-weight" type="number" min={1} max={100} value={finalWeight} onChange={(event) => setFinalWeight(clamp(toNumber(event.target.value, 1), 1, 100))} />
             <p className="text-xs text-slate-500 dark:text-slate-400">Percentage of course grade final exam represents (e.g. 30)</p>
           </Field>
           <Field>
             <Label htmlFor="desired-grade">Desired final grade %</Label>
-            <Input id="desired-grade" type="number" value={desiredGrade} onChange={(event) => setDesiredGrade(Number(event.target.value))} />
+            <Input id="desired-grade" type="number" value={desiredGrade} onChange={(event) => setDesiredGrade(toNumber(event.target.value))} />
             <p className="text-xs text-slate-500 dark:text-slate-400">The overall target grade you want to achieve (e.g. 90)</p>
           </Field>
         </div>

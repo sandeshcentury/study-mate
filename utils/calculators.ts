@@ -1,4 +1,5 @@
 import { gradePoints } from "@/lib/constants";
+import { clamp } from "@/lib/utils";
 import type {
   AttendanceInput,
   AttendanceResult,
@@ -16,7 +17,7 @@ export function calculateGpa(subjects: GpaSubject[]) {
       const credits = Number(subject.credits) || 0;
       return {
         credits: acc.credits + credits,
-        points: acc.points + credits * gradePoints[subject.grade],
+        points: acc.points + credits * (gradePoints[subject.grade] ?? 0),
       };
     },
     { credits: 0, points: 0 },
@@ -26,20 +27,24 @@ export function calculateGpa(subjects: GpaSubject[]) {
 }
 
 export function calculateGoalGrade(input: GoalGradeInput) {
-  const remainingWeight = input.finalWeight / 100;
+  const finalWeight = Number.isFinite(input.finalWeight) ? clamp(input.finalWeight, 0, 100) : 0;
+  const currentGrade = Number.isFinite(input.currentGrade) ? input.currentGrade : 0;
+  const desiredGrade = Number.isFinite(input.desiredGrade) ? input.desiredGrade : 0;
+  const remainingWeight = finalWeight / 100;
   const currentWeight = 1 - remainingWeight;
 
   if (remainingWeight <= 0) {
     return Number.POSITIVE_INFINITY;
   }
 
-  return (input.desiredGrade - input.currentGrade * currentWeight) / remainingWeight;
+  return (desiredGrade - currentGrade * currentWeight) / remainingWeight;
 }
 
 export function calculateAttendance(input: AttendanceInput): AttendanceResult {
-  const total = Math.max(input.totalClasses, 0);
-  const attended = Math.min(Math.max(input.attendedClasses, 0), total);
-  const target = input.targetPercentage / 100;
+  const total = Math.max(Number.isFinite(input.totalClasses) ? input.totalClasses : 0, 0);
+  const attended = Math.min(Math.max(Number.isFinite(input.attendedClasses) ? input.attendedClasses : 0, 0), total);
+  const targetPercentage = Number.isFinite(input.targetPercentage) ? input.targetPercentage : 75;
+  const target = clamp(targetPercentage, 1, 100) / 100;
   const percentage = total === 0 ? 0 : (attended / total) * 100;
 
   let classesCanMiss = 0;
@@ -62,12 +67,15 @@ export function calculateAttendance(input: AttendanceInput): AttendanceResult {
 export function generateStudyPlan(input: StudyPlanInput): StudyPlan {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const examDate = new Date(`${input.examDate}T00:00:00`);
+  const parsedExamDate = new Date(`${input.examDate}T00:00:00`);
+  const examDate = Number.isNaN(parsedExamDate.getTime()) ? today : parsedExamDate;
   const msPerDay = 24 * 60 * 60 * 1000;
   const availableDays = Math.max(1, Math.ceil((examDate.getTime() - today.getTime()) / msPerDay));
   const revisionDays = Math.min(3, Math.max(1, Math.floor(availableDays * 0.2)));
   const studyDays = Math.max(1, availableDays - revisionDays);
-  const chaptersPerDay = Math.ceil(input.chapters / studyDays);
+  const chapters = Math.max(1, Math.floor(Number.isFinite(input.chapters) ? input.chapters : 1));
+  const dailyHours = Math.max(0.5, Number.isFinite(input.dailyHours) ? input.dailyHours : 0.5);
+  const chaptersPerDay = Math.ceil(chapters / studyDays);
   const days: StudyPlanDay[] = [];
   let chapter = 1;
 
@@ -77,14 +85,14 @@ export function generateStudyPlan(input: StudyPlanInput): StudyPlan {
     const isRevision = index >= studyDays;
     const title = isRevision
       ? `Revision block ${index - studyDays + 1}`
-      : `Chapters ${chapter}-${Math.min(input.chapters, chapter + chaptersPerDay - 1)}`;
+      : `Chapters ${chapter}-${Math.min(chapters, chapter + chaptersPerDay - 1)}`;
 
     days.push({
       id: createId("plan-day"),
       date: date.toISOString().slice(0, 10),
       title,
       type: isRevision ? ("revision" as const) : ("study" as const),
-      hours: input.dailyHours,
+      hours: dailyHours,
       completed: false,
     });
 
@@ -95,7 +103,7 @@ export function generateStudyPlan(input: StudyPlanInput): StudyPlan {
 
   days.push({
     id: createId("plan-day"),
-    date: input.examDate,
+    date: examDate.toISOString().slice(0, 10),
     title: "Exam day",
     type: "exam",
     hours: 0,
@@ -104,10 +112,10 @@ export function generateStudyPlan(input: StudyPlanInput): StudyPlan {
 
   return {
     id: createId("study-plan"),
-    subject: input.subject,
-    examDate: input.examDate,
-    chapters: input.chapters,
-    dailyHours: input.dailyHours,
+    subject: input.subject.trim(),
+    examDate: examDate.toISOString().slice(0, 10),
+    chapters,
+    dailyHours,
     createdAt: new Date().toISOString(),
     days,
   };

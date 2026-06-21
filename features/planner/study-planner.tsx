@@ -32,8 +32,12 @@ export function StudyPlanner() {
   const activePlan = plans[0];
   const completion = useMemo(() => (activePlan ? getCompletionPercentage(activePlan) : 0), [activePlan]);
 
+  function toPositiveNumber(value: string, fallback: number) {
+    return Math.max(fallback, Number(value) || fallback);
+  }
+
   function createPlan() {
-    if (!input.subject.trim()) return;
+    if (!input.subject.trim() || !input.examDate) return;
     const plan = generateStudyPlan(input);
     setPlans((current) => [plan, ...current]);
     toast({ title: "Study plan created", description: `${plan.days.length} calendar blocks generated for ${plan.subject}.` });
@@ -70,12 +74,12 @@ export function StudyPlanner() {
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <Label htmlFor="chapters">Chapters</Label>
-              <Input id="chapters" type="number" min={1} value={input.chapters} onChange={(event) => setInput({ ...input, chapters: Number(event.target.value) })} />
+              <Input id="chapters" type="number" min={1} value={input.chapters} onChange={(event) => setInput({ ...input, chapters: Math.floor(toPositiveNumber(event.target.value, 1)) })} />
               <p className="text-xs text-slate-500 dark:text-slate-400">Number of chapters or modules to cover (e.g. 12)</p>
             </Field>
             <Field>
               <Label htmlFor="daily-hours">Daily hours</Label>
-              <Input id="daily-hours" type="number" min={0.5} step={0.5} value={input.dailyHours} onChange={(event) => setInput({ ...input, dailyHours: Number(event.target.value) })} />
+              <Input id="daily-hours" type="number" min={0.5} step={0.5} value={input.dailyHours} onChange={(event) => setInput({ ...input, dailyHours: toPositiveNumber(event.target.value, 0.5) })} />
               <p className="text-xs text-slate-500 dark:text-slate-400">Hours you plan to study each day (e.g. 2, 2.5)</p>
             </Field>
           </div>

@@ -116,7 +116,7 @@ export function GpaCalculator() {
         <CardHeader>
           <CardTitle>Nepal GPA Calculator (NEB & CDC)</CardTitle>
           <CardDescription>
-            Compute GPA according to Nepal's National Curriculum Framework. Select your class to load default subjects and credit hours.
+            Compute GPA according to Nepal&apos;s National Curriculum Framework. Select your class to load default subjects and credit hours.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

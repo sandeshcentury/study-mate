@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Star, RefreshCw, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { Star, RefreshCw, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,7 +81,7 @@ function assignGrades(subjects: SubjectEntry[], targetGpa: number, theoryTotal: 
     return Math.round(((5 - rating) / 4) * (PASSING_GRADES.length - 1));
   }
 
-  let indices = subjects.map((sub) => ratingToGradeIndex(sub.rating));
+  const indices = subjects.map((sub) => ratingToGradeIndex(sub.rating));
 
   // Calculate current GPA from assigned grades
   function calcGpa(idxArr: number[]): number {
@@ -213,7 +213,7 @@ function ResultCard({ result }: { result: SubjectResult }) {
         <div>
           <p className="text-sm font-semibold leading-tight">{result.name}</p>
           <p className={cn("text-xs mt-0.5", RATING_COLORS[result.rating])}>
-            {Array.from({ length: result.rating }, (_, i) => "★").join("")}{"☆".repeat(5 - result.rating)} {RATING_LABELS[result.rating]}
+            {"★".repeat(result.rating)}{"☆".repeat(5 - result.rating)} {RATING_LABELS[result.rating]}
           </p>
         </div>
         <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold", GRADE_BADGE_COLORS[result.grade] ?? "bg-slate-500 text-white")}>
