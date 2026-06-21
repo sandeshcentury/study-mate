@@ -84,6 +84,14 @@ const themeModes: ThemeMode[] = [
     swatches: ["#ea580c", "#fff7ed", "#ffedd5"],
   },
   {
+    value: "lavender",
+    label: "Lavender",
+    description: "Soft and dreamy.",
+    theme: "light",
+    colorTheme: "lavender",
+    swatches: ["#8b7ad8", "#f6f2ff", "#eee7ff"],
+  },
+  {
     value: "mono",
     label: "Mono",
     description: "Quiet adult workspace.",

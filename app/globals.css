@@ -172,6 +172,35 @@
   --accent-ring: rgb(253 186 116 / 0.22);
 }
 
+[data-palette="lavender"] {
+  --app-bg: #f6f2ff;
+  --surface: #fffbff;
+  --surface-soft: #eee7ff;
+  --surface-strong: #4c3575;
+  --surface-strong-foreground: #ffffff;
+  --border: #d9cdfc;
+  --accent: #8b7ad8;
+  --accent-hover: #7461c4;
+  --accent-muted: #eee7ff;
+  --accent-muted-foreground: #5f4aa3;
+  --accent-ring: rgb(139 122 216 / 0.26);
+}
+
+.dark[data-palette="lavender"] {
+  --app-bg: #171322;
+  --surface: #1f1a2e;
+  --surface-soft: #2c2540;
+  --surface-strong: #e6ddff;
+  --surface-strong-foreground: #171322;
+  --border: #3d3456;
+  --accent: #b8a8ff;
+  --accent-hover: #c8bcff;
+  --accent-foreground: #171322;
+  --accent-muted: rgb(184 168 255 / 0.18);
+  --accent-muted-foreground: #d8ceff;
+  --accent-ring: rgb(216 206 255 / 0.24);
+}
+
 [data-palette="mono"] {
   --app-bg: #f1f5f9;
   --surface: #ffffff;
