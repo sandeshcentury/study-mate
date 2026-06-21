@@ -205,7 +205,7 @@ function ResultCard({ result }: { result: SubjectResult }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "rounded-lg border-l-4 border border-slate-200 dark:border-slate-800 p-4 space-y-2",
+        "rounded-lg border-l-4 border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2",
         GRADE_COLORS[result.grade] ?? "border-l-slate-400",
       )}
     >
@@ -227,7 +227,7 @@ function ResultCard({ result }: { result: SubjectResult }) {
             {result.minMarks}–{result.maxMarks} / {result.theoryTotal}
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-soft)]">
           <motion.div
             className={cn("h-full rounded-full", GRADE_BADGE_COLORS[result.grade] ?? "bg-slate-400")}
             initial={{ width: 0 }}
@@ -294,18 +294,18 @@ export function GpaPlanner() {
       <div className="grid gap-4 xl:grid-cols-[1fr_300px] animate-pulse">
         <Card>
           <CardHeader>
-            <div className="h-6 w-48 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="mt-2 h-4 w-72 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-6 w-48 rounded bg-[var(--surface-soft)]" />
+            <div className="mt-2 h-4 w-72 rounded bg-[var(--surface-soft)]" />
           </CardHeader>
           <CardContent className="space-y-4">
             {[1,2,3,4].map((i) => (
-              <div key={i} className="h-20 rounded-lg bg-slate-100 dark:bg-slate-900" />
+              <div key={i} className="h-20 rounded-lg bg-[var(--surface-soft)]" />
             ))}
           </CardContent>
         </Card>
         <div className="space-y-4">
-          <div className="h-48 rounded-lg bg-slate-100 dark:bg-slate-900" />
-          <div className="h-40 rounded-lg bg-slate-100 dark:bg-slate-900" />
+          <div className="h-48 rounded-lg bg-[var(--surface-soft)]" />
+          <div className="h-40 rounded-lg bg-[var(--surface-soft)]" />
         </div>
       </div>
     );
@@ -330,7 +330,7 @@ export function GpaPlanner() {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Target GPA picker */}
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <div className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Target GPA</p>
               <button
@@ -384,7 +384,7 @@ export function GpaPlanner() {
                 step={0.1}
                 value={targetGpa}
                 onChange={(e) => setTargetGpa(Number(e.target.value))}
-                className="w-full accent-cyan-500 cursor-pointer"
+                className="w-full cursor-pointer accent-[var(--accent)]"
               />
               <div className="flex justify-between text-[10px] text-slate-400 select-none">
                 <span>D (1.6)</span>
@@ -404,7 +404,7 @@ export function GpaPlanner() {
             {curriculumSubjects.map((sub) => (
               <div
                 key={sub.name}
-                className="flex items-center justify-between gap-3 rounded-md border border-slate-200 dark:border-slate-800 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
               >
                 <p className="text-sm font-medium leading-tight flex-1 min-w-0 truncate" title={sub.name}>
                   {sub.name}
@@ -433,11 +433,11 @@ export function GpaPlanner() {
             <CardDescription>Projected outcome if you hit these marks.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-lg bg-slate-950 p-5 text-white dark:bg-white dark:text-slate-950">
+            <div className="rounded-lg bg-[var(--surface-strong)] p-5 text-[var(--surface-strong-foreground)]">
               <p className="text-xs opacity-60 uppercase tracking-wide">Projected GPA</p>
               <p className="mt-1 text-5xl font-bold tracking-tight">{achievedGpa.toFixed(2)}</p>
               <div className="mt-3 flex items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-xs font-semibold text-cyan-400 dark:text-cyan-600">
+                <span className="inline-flex items-center rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-muted-foreground)]">
                   {gpaDescriptor.grade} · {gpaDescriptor.desc}
                 </span>
                 {achievedGpa >= targetGpa - 0.01 ? (
@@ -449,11 +449,11 @@ export function GpaPlanner() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-md bg-slate-50 dark:bg-slate-900 p-3">
+              <div className="rounded-md bg-[var(--surface-soft)] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Target</p>
                 <p className="mt-0.5 text-xl font-bold">{targetGpa.toFixed(1)}</p>
               </div>
-              <div className="rounded-md bg-slate-50 dark:bg-slate-900 p-3">
+              <div className="rounded-md bg-[var(--surface-soft)] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Subjects</p>
                 <p className="mt-0.5 text-xl font-bold">{results.length}</p>
               </div>

@@ -64,8 +64,8 @@ export function AttendanceCalculator() {
             <Progress className="mt-3" value={result.percentage} />
           </div>
           <div className="grid gap-3 text-sm">
-            <div className="rounded-md bg-slate-50 p-3 dark:bg-slate-900">Classes you can miss: <strong>{result.classesCanMiss}</strong></div>
-            <div className="rounded-md bg-slate-50 p-3 dark:bg-slate-900">Classes needed for target: <strong>{result.classesNeeded}</strong></div>
+            <div className="rounded-md bg-[var(--surface-soft)] p-3">Classes you can miss: <strong>{result.classesCanMiss}</strong></div>
+            <div className="rounded-md bg-[var(--surface-soft)] p-3">Classes needed for target: <strong>{result.classesNeeded}</strong></div>
           </div>
         </CardContent>
       </Card>

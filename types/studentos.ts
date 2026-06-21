@@ -55,6 +55,7 @@ export interface StudyPlan {
 
 export interface UserPreferences {
   theme: "light" | "dark" | "system";
+  colorTheme: "classic" | "rose" | "ocean" | "play" | "forest" | "sunset" | "mono";
   studentName: string;
 }
 

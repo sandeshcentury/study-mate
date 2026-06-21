@@ -114,7 +114,7 @@ export function StudyPlanner() {
                     layout
                     type="button"
                     onClick={() => day.type !== "exam" && toggleDay(activePlan.id, day.id)}
-                    className="min-h-28 rounded-md border border-slate-200 p-4 text-left transition hover:bg-slate-50 disabled:cursor-default dark:border-slate-800 dark:hover:bg-slate-900"
+                    className="min-h-28 rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:bg-[var(--surface-soft)] disabled:cursor-default"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -129,7 +129,7 @@ export function StudyPlanner() {
               </div>
             </div>
           ) : (
-            <div className="rounded-md border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+            <div className="rounded-md border border-dashed border-[var(--border)] p-10 text-center text-sm text-slate-500 dark:text-slate-400">
               No plans saved yet.
             </div>
           )}

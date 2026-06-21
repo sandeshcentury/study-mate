@@ -75,8 +75,8 @@ export function PomodoroTimer() {
           <CardDescription>Run focused study sessions with short recovery breaks.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
-          <div className="mx-auto flex aspect-square w-full max-w-72 flex-col items-center justify-center rounded-full border-8 border-cyan-100 bg-white shadow-sm dark:border-cyan-950 dark:bg-slate-950">
-            <p className="text-sm font-medium uppercase tracking-wide text-cyan-700 dark:text-cyan-300">{mode}</p>
+          <div className="mx-auto flex aspect-square w-full max-w-72 flex-col items-center justify-center rounded-full border-8 border-[var(--accent-muted)] bg-[var(--surface)] shadow-sm">
+            <p className="text-sm font-medium uppercase tracking-wide text-[var(--accent-muted-foreground)]">{mode}</p>
             <p className="mt-3 text-6xl font-semibold tracking-tight">{timeLabel}</p>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{sessions} sessions completed</p>
           </div>

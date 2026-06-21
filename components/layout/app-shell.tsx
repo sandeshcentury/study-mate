@@ -26,11 +26,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             key={item.href}
             href={item.href}
             onClick={() => setMobileOpen(false)}
-            className={cn(
-              "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-              active
-                ? "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-200"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white",
+              className={cn(
+                "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                active
+                ? "bg-[var(--accent-muted)] text-[var(--accent-muted-foreground)]"
+                : "text-slate-600 hover:bg-[var(--surface-soft)] hover:text-slate-950 dark:text-slate-300 dark:hover:text-white",
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -43,10 +43,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
-        <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-950 lg:block">
+      <div className="min-h-screen bg-[var(--app-bg)] text-slate-950 dark:text-slate-50">
+        <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[var(--border)] bg-[var(--surface)] px-4 py-5 lg:block">
           <div className="mb-8 flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white dark:bg-white dark:text-slate-950">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-sm font-bold text-[var(--accent-foreground)]">
               SO
             </div>
             <div>
@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="lg:pl-64">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85 sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--border)] bg-[color:var(--surface)]/85 px-4 backdrop-blur sm:px-6">
             <div className="flex items-center gap-3">
               <Button type="button" variant="ghost" className="h-9 w-9 px-0 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
                 <Menu className="h-5 w-5" />
@@ -96,11 +96,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ x: 0 }}
                 exit={{ x: -280 }}
                 transition={{ type: "spring", damping: 28, stiffness: 260 }}
-                className="relative h-full w-72 border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
+                className="relative h-full w-72 border-r border-[var(--border)] bg-[var(--surface)] p-4"
               >
                 <div className="mb-6 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950 text-xs font-bold text-white dark:bg-white dark:text-slate-950">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">
                       SO
                     </div>
                     <span className="font-semibold">{APP_NAME}</span>

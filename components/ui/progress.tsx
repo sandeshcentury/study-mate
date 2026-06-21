@@ -8,9 +8,9 @@ interface ProgressProps {
 export function Progress({ value, className }: ProgressProps) {
   const width = Number.isFinite(value) ? Math.min(Math.max(value, 0), 100) : 0;
   return (
-    <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800", className)}>
+    <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-soft)]", className)}>
       <div
-        className="h-full rounded-full bg-cyan-500 transition-all duration-500"
+        className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
         style={{ width: `${width}%` }}
       />
     </div>

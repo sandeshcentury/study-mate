@@ -43,12 +43,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               className={cn(
-                "rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-950",
+                "rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 shadow-lg",
               )}
             >
               <div className="flex items-start gap-3">
                 {item.description ? (
-                  <Info className="mt-0.5 h-5 w-5 text-cyan-500" aria-hidden="true" />
+                  <Info className="mt-0.5 h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
                 ) : (
                   <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-500" aria-hidden="true" />
                 )}

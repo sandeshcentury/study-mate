@@ -18,7 +18,7 @@ export function StatCard({ title, value, detail, icon: Icon }: StatCardProps) {
             <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-slate-50">{value}</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</p>
           </div>
-          <div className="rounded-md bg-cyan-50 p-2 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-200">
+          <div className="rounded-md bg-[var(--accent-muted)] p-2 text-[var(--accent-muted-foreground)]">
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
         </div>

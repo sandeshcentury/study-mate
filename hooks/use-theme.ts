@@ -7,6 +7,7 @@ import type { UserPreferences } from "@/types/studentos";
 
 const defaultPreferences: UserPreferences = {
   theme: "system",
+  colorTheme: "classic",
   studentName: "Student",
 };
 
@@ -15,13 +16,17 @@ export function useThemePreferences() {
     storageKeys.preferences,
     defaultPreferences,
   );
+  const normalizedPreferences = { ...defaultPreferences, ...preferences };
 
   useEffect(() => {
     if (!loaded) return;
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldUseDark = preferences.theme === "dark" || (preferences.theme === "system" && prefersDark);
+    const shouldUseDark =
+      normalizedPreferences.theme === "dark" ||
+      (normalizedPreferences.theme === "system" && prefersDark);
     document.documentElement.classList.toggle("dark", shouldUseDark);
-  }, [loaded, preferences.theme]);
+    document.documentElement.dataset.palette = normalizedPreferences.colorTheme;
+  }, [loaded, normalizedPreferences.colorTheme, normalizedPreferences.theme]);
 
-  return { preferences, setPreferences, loaded };
+  return { preferences: normalizedPreferences, setPreferences, loaded };
 }

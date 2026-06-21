@@ -42,7 +42,7 @@ export function GoalGradeCalculator() {
             <p className="text-xs text-slate-500 dark:text-slate-400">The overall target grade you want to achieve (e.g. 90)</p>
           </Field>
         </div>
-        <div className="rounded-lg border border-cyan-200 bg-cyan-50 p-5 text-cyan-950 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-50">
+        <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-muted)] p-5 text-[var(--accent-muted-foreground)]">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Calculator className="h-4 w-4" aria-hidden="true" />
             Required final exam score

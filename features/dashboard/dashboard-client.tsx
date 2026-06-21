@@ -24,15 +24,15 @@ export function DashboardClient() {
   if (!subjectsLoaded || !plansLoaded) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-44 rounded-lg bg-slate-200 dark:bg-slate-800" />
+        <div className="h-44 rounded-lg bg-[var(--surface-soft)]" />
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="h-28 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="h-28 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="h-28 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          <div className="h-28 rounded-lg bg-[var(--surface-soft)]" />
+          <div className="h-28 rounded-lg bg-[var(--surface-soft)]" />
+          <div className="h-28 rounded-lg bg-[var(--surface-soft)]" />
         </div>
         <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-          <div className="h-64 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="h-64 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          <div className="h-64 rounded-lg bg-[var(--surface-soft)]" />
+          <div className="h-64 rounded-lg bg-[var(--surface-soft)]" />
         </div>
       </div>
     );
@@ -51,10 +51,10 @@ export function DashboardClient() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-8"
+        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8"
       >
         <div className="max-w-3xl">
-          <p className="text-sm font-medium text-cyan-700 dark:text-cyan-300">Student workspace</p>
+          <p className="text-sm font-medium text-[var(--accent-muted-foreground)]">Student workspace</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 dark:text-slate-50 sm:text-4xl">
             Welcome back to StudentOS
           </h1>
@@ -82,7 +82,7 @@ export function DashboardClient() {
                 <Progress value={completion} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   {nextTasks.map((task) => (
-                    <div key={task.id} className="rounded-md border border-slate-200 p-4 dark:border-slate-800">
+                    <div key={task.id} className="rounded-md border border-[var(--border)] bg-[var(--surface-soft)] p-4">
                       <p className="text-sm font-medium">{task.title}</p>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatDate(task.date)} · {task.hours}h</p>
                     </div>
@@ -90,7 +90,7 @@ export function DashboardClient() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-md border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <div className="rounded-md border border-dashed border-[var(--border)] p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 No study tasks yet.
               </div>
             )}
@@ -109,9 +109,9 @@ export function DashboardClient() {
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="flex items-center gap-3 rounded-md border border-slate-200 p-3 text-sm font-medium transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
+                  className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3 text-sm font-medium transition hover:bg-[var(--surface-soft)]"
                 >
-                  <Icon className="h-4 w-4 text-cyan-600" aria-hidden="true" />
+                  <Icon className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   {tool.label}
                 </Link>
               );

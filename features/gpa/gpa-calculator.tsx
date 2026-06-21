@@ -69,29 +69,29 @@ export function GpaCalculator() {
       <div className="grid gap-4 lg:grid-cols-[1fr_320px] animate-pulse">
         <Card>
           <CardHeader>
-            <div className="h-6 w-32 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="mt-2 h-4 w-64 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-6 w-32 rounded bg-[var(--surface-soft)]" />
+            <div className="mt-2 h-4 w-64 rounded bg-[var(--surface-soft)]" />
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="h-20 w-full max-w-sm rounded bg-slate-100 dark:bg-slate-900" />
+            <div className="h-20 w-full max-w-sm rounded bg-[var(--surface-soft)]" />
             {[1, 2].map((i) => (
-              <div key={i} className="grid gap-3 rounded-md border border-slate-200 p-4 dark:border-slate-800 md:grid-cols-[1fr_140px_140px_auto]">
+              <div key={i} className="grid gap-3 rounded-md border border-[var(--border)] p-4 md:grid-cols-[1fr_140px_140px_auto]">
                 <div className="space-y-2">
-                  <div className="h-4 w-20 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-10 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-3 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-4 w-20 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-10 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-3 w-40 rounded bg-[var(--surface-soft)]" />
                 </div>
                 <div className="space-y-2">
-                  <div className="h-4 w-12 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-10 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-3 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-4 w-12 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-10 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-3 w-32 rounded bg-[var(--surface-soft)]" />
                 </div>
                 <div className="space-y-2">
-                  <div className="h-4 w-12 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-10 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-3 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-4 w-12 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-10 rounded bg-[var(--surface-soft)]" />
+                  <div className="h-3 w-32 rounded bg-[var(--surface-soft)]" />
                 </div>
-                <div className="h-10 w-10 self-end rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-10 w-10 self-end rounded bg-[var(--surface-soft)]" />
               </div>
             ))}
           </CardContent>
@@ -99,11 +99,11 @@ export function GpaCalculator() {
 
         <Card>
           <CardHeader>
-            <div className="h-6 w-32 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="mt-2 h-4 w-48 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-6 w-32 rounded bg-[var(--surface-soft)]" />
+            <div className="mt-2 h-4 w-48 rounded bg-[var(--surface-soft)]" />
           </CardHeader>
           <CardContent>
-            <div className="h-24 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-24 rounded bg-[var(--surface-soft)]" />
           </CardContent>
         </Card>
       </div>
@@ -120,14 +120,14 @@ export function GpaCalculator() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex flex-col gap-2 p-4 rounded-md border border-cyan-100 bg-cyan-50/50 dark:border-cyan-950/20 dark:bg-cyan-950/10 max-w-sm">
+          <div className="flex max-w-sm flex-col gap-2 rounded-md border border-[var(--accent)] bg-[var(--accent-muted)] p-4">
             <Field>
-              <Label htmlFor="class-select" className="text-cyan-950 dark:text-cyan-200">Select Class</Label>
+              <Label htmlFor="class-select" className="text-[var(--accent-muted-foreground)]">Select Class</Label>
               <Select
                 id="class-select"
                 value={selectedClass}
                 onChange={(event) => handleClassChange(Number(event.target.value))}
-                className="border-cyan-200 focus:border-cyan-500 focus:ring-cyan-500/20 dark:border-cyan-900"
+                className="border-[var(--accent)]"
               >
                 {Array.from({ length: 12 }, (_, i) => {
                   const num = i + 1;
@@ -138,7 +138,7 @@ export function GpaCalculator() {
                   );
                 })}
               </Select>
-              <p className="text-xs text-cyan-800/85 dark:text-cyan-400">
+              <p className="text-xs text-[var(--accent-muted-foreground)]">
                 Resets below list to official CDC subjects for Class {selectedClass}.
               </p>
             </Field>
@@ -149,7 +149,7 @@ export function GpaCalculator() {
               <motion.div
                 key={subject.id}
                 layout
-                className="grid gap-3 rounded-md border border-slate-200 p-4 dark:border-slate-800 md:grid-cols-[1fr_140px_140px_auto]"
+                className="grid gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 md:grid-cols-[1fr_140px_140px_auto]"
               >
                 <Field>
                   <Label htmlFor={`${subject.id}-name`}>Subject name</Label>
@@ -198,11 +198,11 @@ export function GpaCalculator() {
             <CardDescription>Based on CDC/NEB credit-weighted formula.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-lg bg-slate-950 p-6 text-white dark:bg-white dark:text-slate-950">
+            <div className="rounded-lg bg-[var(--surface-strong)] p-6 text-[var(--surface-strong-foreground)]">
               <p className="text-sm opacity-75">Current GPA</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight">{gpa.toFixed(2)}</p>
-              <div className="mt-4 border-t border-slate-800 pt-4 dark:border-slate-200">
-                <span className="inline-flex items-center rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-xs font-semibold text-cyan-400 dark:bg-cyan-500/10 dark:text-cyan-700">
+              <div className="mt-4 border-t border-[color-mix(in_srgb,var(--surface-strong-foreground)_25%,transparent)] pt-4">
+                <span className="inline-flex items-center rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-muted-foreground)]">
                   {getGpaDescriptor(gpa).grade} · {getGpaDescriptor(gpa).desc}
                 </span>
               </div>
@@ -217,7 +217,7 @@ export function GpaCalculator() {
           <CardContent className="p-0">
             <table className="w-full text-[11px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-500">
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-soft)] text-slate-500">
                   <th className="p-2">Grade</th>
                   <th className="p-2">GP</th>
                   <th className="p-2">Percent</th>
