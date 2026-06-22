@@ -1,54 +1,81 @@
 "use client";
 
-import { Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { useEffect } from "react";
+import { BookOpenCheck, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, Input, Label, Select } from "@/components/ui/form";
-import { gradePoints, storageKeys, nepalCurriculum } from "@/lib/constants";
+import { Field, Label, Select } from "@/components/ui/form";
+import { gradeBoundaries, gradePoints, nepalCurriculum, nepalSubjectOptions, storageKeys } from "@/lib/constants";
 import { createId } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Grade, GpaSubject } from "@/types/studentos";
 import { calculateGpa } from "@/utils/calculators";
 import { useToast } from "@/components/ui/toast";
 
-const defaultSubject = (): GpaSubject => ({
-  id: createId("subject"),
-  name: "",
-  credits: 3,
-  grade: "A",
-});
-
 function getGpaDescriptor(val: number) {
-  if (val >= 3.6) return { grade: "A+", desc: "Outstanding" };
-  if (val >= 3.2) return { grade: "A", desc: "Excellent" };
-  if (val >= 2.8) return { grade: "B+", desc: "Very Good" };
-  if (val >= 2.4) return { grade: "B", desc: "Good" };
-  if (val >= 2.0) return { grade: "C+", desc: "Satisfactory" };
-  if (val >= 1.6) return { grade: "C", desc: "Acceptable" };
-  if (val >= 1.2) return { grade: "D", desc: "Basic" };
-  return { grade: "NG", desc: "Not Graded" };
+  return gradeBoundaries.find((boundary) => val >= boundary.gp) ?? gradeBoundaries[gradeBoundaries.length - 1];
+}
+
+function getClassCatalog(classNum: number) {
+  return nepalSubjectOptions[classNum] || nepalCurriculum[classNum] || [];
+}
+
+function getDefaultSubjects(classNum: number): GpaSubject[] {
+  const catalog = getClassCatalog(classNum);
+  const list = catalog.filter((item) => item.category === "compulsory" || (classNum <= 8 && item.category === "local"));
+  return list.map((item) => ({
+    id: createId("subject"),
+    name: item.name,
+    credits: item.credits,
+    grade: "A",
+  }));
+}
+
+function normalizeSubjects(classNum: number, list: GpaSubject[]): GpaSubject[] {
+  const catalog = getClassCatalog(classNum);
+  const officialByName = new Map(catalog.map((item) => [item.name.toLowerCase(), item]));
+  const normalized = list
+    .map((subject) => {
+      const official = officialByName.get(subject.name.trim().toLowerCase());
+      return official ? { ...subject, name: official.name, credits: official.credits } : null;
+    })
+    .filter((subject): subject is GpaSubject => Boolean(subject));
+
+  return normalized.length > 0 ? normalized : getDefaultSubjects(classNum);
 }
 
 export function GpaCalculator() {
   const [selectedClass, setSelectedClass] = useLocalStorage<number>(storageKeys.selectedClass, 12);
-
-  const getDefaultSubjects = (classNum: number): GpaSubject[] => {
-    const list = nepalCurriculum[classNum] || [];
-    return list.map((item) => ({
-      id: createId("subject"),
-      name: item.name,
-      credits: item.credits,
-      grade: "A",
-    }));
-  };
+  const [selectedCatalogSubject, setSelectedCatalogSubject] = useLocalStorage<string>("studentos:gpa-selected-catalog-subject", "");
 
   const [subjects, setSubjects, isLoaded] = useLocalStorage<GpaSubject[]>(
     storageKeys.gpaSubjects,
     getDefaultSubjects(12)
   );
   const { toast } = useToast();
-  const gpa = calculateGpa(subjects);
+  const officialSubjects = normalizeSubjects(selectedClass, subjects);
+  const gpa = calculateGpa(officialSubjects);
+  const totalCredits = officialSubjects.reduce((sum, subject) => sum + (Number(subject.credits) || 0), 0);
+  const selectedClassOptions = getClassCatalog(selectedClass);
+  const selectedSubjectNames = new Set(officialSubjects.map((subject) => subject.name.trim().toLowerCase()).filter(Boolean));
+  const addableSubjects = selectedClassOptions.filter((subject) => !selectedSubjectNames.has(subject.name.toLowerCase()));
+  const subjectToAdd = addableSubjects.find((subject) => subject.name === selectedCatalogSubject) ?? addableSubjects[0];
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const normalized = normalizeSubjects(selectedClass, subjects);
+    const hasChanged =
+      normalized.length !== subjects.length ||
+      normalized.some((subject, index) => {
+        const current = subjects[index];
+        return !current || subject.name !== current.name || subject.credits !== current.credits;
+      });
+
+    if (hasChanged) {
+      setSubjects(normalized);
+    }
+  }, [isLoaded, selectedClass, subjects, setSubjects]);
 
   function updateSubject(id: string, patch: Partial<GpaSubject>) {
     setSubjects((current) => current.map((subject) => (subject.id === id ? { ...subject, ...patch } : subject)));
@@ -64,9 +91,30 @@ export function GpaCalculator() {
     });
   }
 
+  function addSubjectFromCatalog() {
+    if (!subjectToAdd) {
+      toast({
+        title: "All listed subjects added",
+        description: "Credit hours are locked to the official Nepal curriculum list.",
+      });
+      return;
+    }
+
+    setSubjects((current) => [
+      ...current,
+      {
+        id: createId("subject"),
+        name: subjectToAdd.name,
+        credits: subjectToAdd.credits,
+        grade: "A",
+      },
+    ]);
+    setSelectedCatalogSubject("");
+  }
+
   if (!isLoaded) {
     return (
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px] animate-pulse">
+      <div className="grid gap-4 lg:grid-cols-[320px_1fr] animate-pulse">
         <Card>
           <CardHeader>
             <div className="h-6 w-32 rounded bg-[var(--surface-soft)]" />
@@ -111,16 +159,77 @@ export function GpaCalculator() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+      <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-semibold">NEB/SEE Grading System</CardTitle>
+            <CardDescription>Grade points used for the calculator.</CardDescription>
+          </CardHeader>
+          <CardContent className="p-0">
+            <table className="w-full border-collapse text-left text-[11px]">
+              <thead>
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-soft)] text-slate-500">
+                  <th className="p-2">Grade</th>
+                  <th className="p-2">GP</th>
+                  <th className="p-2">Percent</th>
+                  <th className="p-2">Remarks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-900">
+                {gradeBoundaries.map((boundary) => (
+                  <tr key={boundary.grade}>
+                    <td className={boundary.grade === "NG" ? "p-2 font-medium text-red-500" : "p-2 font-medium"}>{boundary.grade}</td>
+                    <td className={boundary.grade === "NG" ? "p-2 text-red-500" : "p-2"}>{boundary.gp.toFixed(1)}</td>
+                    <td className={boundary.grade === "NG" ? "p-2 text-red-500" : "p-2"}>
+                      {boundary.grade === "NG" ? "<35%" : `${boundary.minPct}-${boundary.maxPct}%`}
+                    </td>
+                    <td className={boundary.grade === "NG" ? "p-2 text-red-500" : "p-2 text-slate-500"}>{boundary.desc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>GPA Calculator Result</CardTitle>
+            <CardDescription>Credit-hour weighted CDC/NEB result.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-md bg-[var(--surface-strong)] p-5 text-[var(--surface-strong-foreground)]">
+              <p className="text-sm opacity-75">Current GPA calculator score</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight">{gpa.toFixed(2)}</p>
+              <div className="mt-4 border-t border-[color-mix(in_srgb,var(--surface-strong-foreground)_25%,transparent)] pt-4">
+                <span className="inline-flex items-center rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-muted-foreground)]">
+                  {getGpaDescriptor(gpa).grade} · {getGpaDescriptor(gpa).desc}
+                </span>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-md border border-[var(--border)] p-3">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Subjects</p>
+                <p className="mt-1 text-lg font-semibold">{officialSubjects.length}</p>
+              </div>
+              <div className="rounded-md border border-[var(--border)] p-3">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Credit hours</p>
+                <p className="mt-1 text-lg font-semibold">{totalCredits}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </aside>
+
       <Card>
         <CardHeader>
-          <CardTitle>Nepal GPA Calculator (NEB & CDC)</CardTitle>
+          <CardTitle>Nepal GPA Calculator</CardTitle>
           <CardDescription>
-            Compute GPA according to Nepal&apos;s National Curriculum Framework. Select your class to load default subjects and credit hours.
+            Choose your class, add the subjects your school offers, then enter the grade earned in each subject.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex max-w-sm flex-col gap-2 rounded-md border border-[var(--accent)] bg-[var(--accent-muted)] p-4">
+          <div className="grid gap-3 rounded-md border border-[var(--accent)] bg-[var(--accent-muted)] p-4 md:grid-cols-[220px_1fr_auto]">
             <Field>
               <Label htmlFor="class-select" className="text-[var(--accent-muted-foreground)]">Select Class</Label>
               <Select
@@ -138,14 +247,34 @@ export function GpaCalculator() {
                   );
                 })}
               </Select>
-              <p className="text-xs text-[var(--accent-muted-foreground)]">
-                Resets below list to official CDC subjects for Class {selectedClass}.
-              </p>
             </Field>
+            <Field>
+              <Label htmlFor="subject-catalog" className="text-[var(--accent-muted-foreground)]">Add government curriculum subject</Label>
+              <Select
+                id="subject-catalog"
+                value={selectedCatalogSubject}
+                onChange={(event) => setSelectedCatalogSubject(event.target.value)}
+                className="border-[var(--accent)]"
+                disabled={addableSubjects.length === 0}
+              >
+                {addableSubjects.length === 0 ? (
+                  <option value="">All listed subjects are added</option>
+                ) : (
+                  addableSubjects.map((subject) => (
+                    <option key={`${subject.name}-${subject.credits}`} value={subject.name}>
+                      {subject.name} · {subject.credits} credit hours{subject.category ? ` · ${subject.category}` : ""}
+                    </option>
+                  ))
+                )}
+              </Select>
+            </Field>
+            <Button type="button" className="self-end" onClick={addSubjectFromCatalog} disabled={addableSubjects.length === 0}>
+              <BookOpenCheck className="h-4 w-4" /> Add
+            </Button>
           </div>
 
           <div className="space-y-4">
-            {subjects.map((subject, index) => (
+            {officialSubjects.map((subject, index) => (
               <motion.div
                 key={subject.id}
                 layout
@@ -153,24 +282,25 @@ export function GpaCalculator() {
               >
                 <Field>
                   <Label htmlFor={`${subject.id}-name`}>Subject name</Label>
-                  <Input id={`${subject.id}-name`} value={subject.name} placeholder={`Subject ${index + 1}`} onChange={(event) => updateSubject(subject.id, { name: event.target.value })} />
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Course or subject name (e.g. Mathematics, Biology)</p>
+                  <div id={`${subject.id}-name`} className="flex min-h-10 items-center rounded-md border border-[var(--border)] bg-[var(--surface-soft)] px-3 text-sm font-medium">
+                    {subject.name || `Subject ${index + 1}`}
+                  </div>
                 </Field>
                 <Field>
-                  <Label htmlFor={`${subject.id}-credits`}>Credits</Label>
-                  <Input id={`${subject.id}-credits`} type="number" min={0} value={subject.credits} onChange={(event) => updateSubject(subject.id, { credits: Number(event.target.value) })} />
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Course weight or credits (e.g. 3, 4)</p>
+                  <Label htmlFor={`${subject.id}-credits`}>Credit hours</Label>
+                  <div id={`${subject.id}-credits`} className="flex min-h-10 items-center rounded-md border border-[var(--border)] bg-[var(--surface-soft)] px-3 text-sm font-semibold">
+                    {subject.credits}
+                  </div>
                 </Field>
                 <Field>
-                  <Label htmlFor={`${subject.id}-grade`}>Grade</Label>
+                  <Label htmlFor={`${subject.id}-grade`}>Your grade</Label>
                   <Select id={`${subject.id}-grade`} value={subject.grade} onChange={(event) => updateSubject(subject.id, { grade: event.target.value as Grade })}>
                     {Object.keys(gradePoints).map((grade) => (
                       <option key={grade} value={grade}>{grade}</option>
                     ))}
                   </Select>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Letter grade earned (e.g. A, B+, C)</p>
                 </Field>
-                <Button type="button" variant="ghost" className="self-end px-3" onClick={() => setSubjects((current) => current.filter((item) => item.id !== subject.id))} aria-label="Remove subject" disabled={subjects.length === 1}>
+                <Button type="button" variant="ghost" className="self-end px-3" onClick={() => setSubjects((current) => current.filter((item) => item.id !== subject.id))} aria-label="Remove subject" disabled={officialSubjects.length === 1}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </motion.div>
@@ -178,10 +308,10 @@ export function GpaCalculator() {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" variant="secondary" onClick={() => setSubjects((current) => [...current, defaultSubject()])}>
+            <Button type="button" variant="secondary" onClick={addSubjectFromCatalog} disabled={addableSubjects.length === 0}>
               <Plus className="h-4 w-4" /> Add subject
             </Button>
-            <Button type="button" variant="secondary" onClick={() => toast({ title: "GPA saved", description: "Your subjects are already synced to local storage." })}>
+            <Button type="button" variant="secondary" onClick={() => toast({ title: "GPA calculator saved", description: "Your subjects are already synced to local storage." })}>
               <Save className="h-4 w-4" /> Save
             </Button>
             <Button type="button" variant="ghost" onClick={() => handleClassChange(selectedClass)}>
@@ -190,54 +320,6 @@ export function GpaCalculator() {
           </div>
         </CardContent>
       </Card>
-
-      <div className="space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Calculated GPA</CardTitle>
-            <CardDescription>Based on CDC/NEB credit-weighted formula.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-lg bg-[var(--surface-strong)] p-6 text-[var(--surface-strong-foreground)]">
-              <p className="text-sm opacity-75">Current GPA</p>
-              <p className="mt-2 text-5xl font-semibold tracking-tight">{gpa.toFixed(2)}</p>
-              <div className="mt-4 border-t border-[color-mix(in_srgb,var(--surface-strong-foreground)_25%,transparent)] pt-4">
-                <span className="inline-flex items-center rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-muted-foreground)]">
-                  {getGpaDescriptor(gpa).grade} · {getGpaDescriptor(gpa).desc}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-semibold">NEB/SEE Grading System</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-[11px] text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--surface-soft)] text-slate-500">
-                  <th className="p-2">Grade</th>
-                  <th className="p-2">GP</th>
-                  <th className="p-2">Percent</th>
-                  <th className="p-2">Remarks</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-900">
-                <tr><td className="p-2 font-medium">A+</td><td className="p-2">4.0</td><td className="p-2">90-100%</td><td className="p-2 text-slate-500">Outstanding</td></tr>
-                <tr><td className="p-2 font-medium">A</td><td className="p-2">3.6</td><td className="p-2">80-89%</td><td className="p-2 text-slate-500">Excellent</td></tr>
-                <tr><td className="p-2 font-medium">B+</td><td className="p-2">3.2</td><td className="p-2">70-79%</td><td className="p-2 text-slate-500">Very Good</td></tr>
-                <tr><td className="p-2 font-medium">B</td><td className="p-2">2.8</td><td className="p-2">60-69%</td><td className="p-2 text-slate-500">Good</td></tr>
-                <tr><td className="p-2 font-medium">C+</td><td className="p-2">2.4</td><td className="p-2">50-59%</td><td className="p-2 text-slate-500">Satisfactory</td></tr>
-                <tr><td className="p-2 font-medium">C</td><td className="p-2">2.0</td><td className="p-2">40-49%</td><td className="p-2 text-slate-500">Acceptable</td></tr>
-                <tr><td className="p-2 font-medium">D</td><td className="p-2">1.6</td><td className="p-2">35-39%</td><td className="p-2 text-slate-500">Basic</td></tr>
-                <tr><td className="p-2 font-medium text-red-500">NG</td><td className="p-2 text-red-500">0.0</td><td className="p-2 text-red-500">&lt;35%</td><td className="p-2 text-red-500">Not Graded</td></tr>
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }
